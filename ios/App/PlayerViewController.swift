@@ -270,14 +270,13 @@ final class PlayerViewController: UIViewController, WKNavigationDelegate, WKUIDe
         label.textColor = .white
         label.numberOfLines = 0
         label.textAlignment = .center
-        let button = UIButton(type: .system)
-        button.setTitle("Thử lại", for: .normal)
-        button.titleLabel?.font = .boldSystemFont(ofSize: 17)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = UIColor(red: 0.93, green: 0.32, blue: 0.30, alpha: 1)
-        button.layer.cornerRadius = 20
-        button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 28, bottom: 10, right: 28)
-        button.addTarget(self, action: #selector(retry), for: .touchUpInside)
+        var conf = UIButton.Configuration.filled()
+        conf.title = "Thử lại"
+        conf.baseForegroundColor = .white
+        conf.baseBackgroundColor = UIColor(red: 0.93, green: 0.32, blue: 0.30, alpha: 1)
+        conf.cornerStyle = .capsule
+        conf.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 28, bottom: 10, trailing: 28)
+        let button = UIButton(configuration: conf, primaryAction: UIAction { [weak self] _ in self?.retry() })
         let stack = UIStackView(arrangedSubviews: [label, button])
         stack.axis = .vertical
         stack.spacing = 18
