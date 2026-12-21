@@ -1,0 +1,72 @@
+name: Dựng app iPhone (IPA chưa ký)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-ipa.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài XcodeGen
+        run: brew install xcodegen
+
+      - name: Tạo dự án Xcode
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+
+      - name: Dựng app (không ký)
+        working-directory: ios
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -quiet -project NgheYouTube.xcodeproj -scheme NgheYouTube \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' \
+            build
+          APP=build/Build/Products/Release-iphoneos/NgheYouTube.app
+          test -f "$APP/NgheYouTube"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :UIBackgroundModes' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist"
+
+      - name: Đóng gói IPA
+        working-directory: ios
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/NgheYouTube.app Payload/
+          zip -qry ../NgheYouTube-unsigned.ipa Payload
+          ls -la ../NgheYouTube-unsigned.ipa
+
+      - name: Lưu IPA (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: NgheYouTube-Unsigned-IPA
+          path: NgheYouTube-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Đưa IPA vào mục Releases (link tải cố định)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view ipa-moi-nhat -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create ipa-moi-nhat -R "$GITHUB_REPOSITORY" --title "App iPhone mới nhất" \
+              --notes "File IPA chưa ký, tự dựng mỗi khi sửa thư mục ios/. Tải về rồi ký bằng công cụ bạn vẫn dùng."
+          fi
+          gh release upload ipa-moi-nhat NgheYouTube-unsigned.ipa -R "$GITHUB_REPOSITORY" --clobber
