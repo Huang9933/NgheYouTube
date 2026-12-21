@@ -109,12 +109,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 <div id="list"></div>
 <div id="toast"></div>
 <div id="ov"><div id="sh"></div></div>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 'use strict';
 const VER = '1.0';
 const $ = s => document.querySelector(s);
-const CFG = Object.assign({webClientId: '', iosClientId: ''}, window.NGHE_CONFIG || {});
+const CFG = {webClientId: '334321809016-bhu2fcmkc41u4elajsf75ggt4bctdg0p.apps.googleusercontent.com', iosClientId: ''};
+Object.keys(window.NGHE_CONFIG || {}).forEach(k => { if (window.NGHE_CONFIG[k]) CFG[k] = window.NGHE_CONFIG[k]; });
 const SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
 const WIN = 100;                       // số tập nạp một lần vào trình phát
 const LS = {

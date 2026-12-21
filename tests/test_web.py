@@ -162,8 +162,9 @@ with sync_playwright() as pw:
 
     # T11 login (web redirect flow)
     page.click('#acct')
-    check('T11 chưa có Client ID -> mở Cài đặt', wait(page, "document.querySelector('#ov').classList.contains('show') && document.querySelector('#cw')"))
-    page.fill('#cw', '123-web.apps.googleusercontent.com'); page.click('#sv')
+    check('T11 có sẵn Client ID trong trang -> chuyển thẳng tới Google', wait(page, "location.host=='accounts.google.com'", 5000) and '334321809016-' in auth_urls[-1])
+    page.goto(ORIGIN + '/'); wait(page, 'ready')
+    page.click('#gear'); page.fill('#cw', '123-web.apps.googleusercontent.com'); page.click('#sv')
     page.click('#acct')
     check('T11 chuyển sang trang đăng nhập Google', wait(page, "location.host=='accounts.google.com'", 5000) or len(auth_urls) > 0, auth_urls)
     au = urllib.parse.urlparse(auth_urls[-1]) if auth_urls else None
